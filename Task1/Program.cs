@@ -10,9 +10,9 @@ namespace Task1
         static void Main(string[] args)
         {
             Console.OutputEncoding = Encoding.Unicode;
-            int storageSize = 5;       // Максимальна місткість
-            int totalItems = 10;       // Загальна кількість продукції
-            int producersCount = 3;    // Кількість Виробників
+            int storageSize = 10;       // Максимальна місткість
+            int totalItems = 8;       // Загальна кількість продукції
+            int producersCount = 1;    // Кількість Виробників
             int consumersCount = 4;    // Кількість Споживачів
 
             Console.WriteLine($"Початок роботи. Сховище: {storageSize}, Продукції: {totalItems}\n");
@@ -27,35 +27,36 @@ namespace Task1
         {
             Manager manager = new Manager(storageSize);
 
-            // Розподіляємо загальну кількість продукції між потоками
             int[] producerTasks = DistributeItems(totalItems, producersCount);
             int[] consumerTasks = DistributeItems(totalItems, consumersCount);
 
             List<Thread> threads = new List<Thread>();
 
-            // Створення та запуск потоків Виробників
+            // Створюємо потоки Виробників
             for (int i = 0; i < producersCount; i++)
             {
                 Console.WriteLine($"Виробник {i + 1} має виробити: {producerTasks[i]}");
                 Producer producer = new Producer(i + 1, producerTasks[i], manager);
-                Thread t = new Thread(producer.Run);
-                threads.Add(t);
-                t.Start();
+                threads.Add(new Thread(producer.Run)); // Додаємо в список, але ще не Start()
             }
 
-            // Створення та запуск потоків Споживачів
+            // Створюємо потоки Споживачів
             for (int i = 0; i < consumersCount; i++)
             {
                 Console.WriteLine($"Споживач {i + 1} має спожити: {consumerTasks[i]}");
                 Consumer consumer = new Consumer(i + 1, consumerTasks[i], manager);
-                Thread t = new Thread(consumer.Run);
-                threads.Add(t);
-                t.Start();
+                threads.Add(new Thread(consumer.Run)); // Додаємо в список
             }
 
             Console.WriteLine("-----------------------------------");
 
-            // Очікування завершення всіх потоків (аналог thread.join() у Java)
+            // Даємо команду "Старт" усім одночасно
+            foreach (Thread t in threads)
+            {
+                t.Start();
+            }
+
+            // Очікування завершення всіх потоків
             foreach (Thread t in threads)
             {
                 t.Join();
@@ -65,6 +66,49 @@ namespace Task1
             Console.WriteLine("Роботу завершено коректно. Всі елементи вироблено та спожито.");
             Console.WriteLine($"Залишок у сховищі: {manager.Storage.Count}");
         }
+
+        //private void Starter(int storageSize, int totalItems, int producersCount, int consumersCount)
+        //{
+        //    Manager manager = new Manager(storageSize);
+
+        //    // Розподіляємо загальну кількість продукції між потоками
+        //    int[] producerTasks = DistributeItems(totalItems, producersCount);
+        //    int[] consumerTasks = DistributeItems(totalItems, consumersCount);
+
+        //    List<Thread> threads = new List<Thread>();
+
+        //    // Створення та запуск потоків Виробників
+        //    for (int i = 0; i < producersCount; i++)
+        //    {
+        //        Console.WriteLine($"Виробник {i + 1} має виробити: {producerTasks[i]}");
+        //        Producer producer = new Producer(i + 1, producerTasks[i], manager);
+        //        Thread t = new Thread(producer.Run);
+        //        threads.Add(t);
+        //        t.Start();
+        //    }
+
+        //    // Створення та запуск потоків Споживачів
+        //    for (int i = 0; i < consumersCount; i++)
+        //    {
+        //        Console.WriteLine($"Споживач {i + 1} має спожити: {consumerTasks[i]}");
+        //        Consumer consumer = new Consumer(i + 1, consumerTasks[i], manager);
+        //        Thread t = new Thread(consumer.Run);
+        //        threads.Add(t);
+        //        t.Start();
+        //    }
+
+        //    Console.WriteLine("-----------------------------------");
+
+        //    // Очікування завершення всіх потоків (аналог thread.join() у Java)
+        //    foreach (Thread t in threads)
+        //    {
+        //        t.Join();
+        //    }
+
+        //    Console.WriteLine("-----------------------------------");
+        //    Console.WriteLine("Роботу завершено коректно. Всі елементи вироблено та спожито.");
+        //    Console.WriteLine($"Залишок у сховищі: {manager.Storage.Count}");
+        //}
 
         // Метод для рівномірного розподілу продукції між потоками (як у Java)
         private int[] DistributeItems(int totalItems, int entitiesCount)
